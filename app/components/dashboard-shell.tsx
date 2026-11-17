@@ -27,6 +27,7 @@ import {
   BellRing,
   Warehouse,
   AlertTriangle,
+  UserCog,
   ChevronDown,
   MoreHorizontal,
   Menu,
@@ -62,6 +63,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
   operational: 'Operational',
   hse: 'HSE',
   vm: 'Vendor Management',
+  customer: 'Customer',
   pending: 'Pending',
 }
 
@@ -403,6 +405,7 @@ function getMenuGroups(role: UserRole): MenuGroup[] {
         {
           title: 'Pengaturan',
           items: [
+            { label: 'Akun Customer', href: '/manager/customer-accounts', icon: UserCog, overflow: true },
             { label: 'Unit GPS', href: '/manager/gps-devices', icon: Link2, overflow: true },
             { label: 'Geofence', href: '/manager/geofences', icon: Target, overflow: true },
           ],
@@ -501,6 +504,20 @@ function getMenuGroups(role: UserRole): MenuGroup[] {
       return [
         {
           items: [{ label: 'Unit Vendor', href: '/vm', icon: Truck }],
+        },
+      ]
+
+    case 'customer':
+      return [
+        {
+          items: [
+            { label: 'Pengiriman Aktif', href: '/customer', icon: Truck },
+            { label: 'Riwayat', href: '/customer/history', icon: History },
+          ],
+        },
+        {
+          title: 'Akun',
+          items: [{ label: 'Ganti Password', href: '/update-password', icon: UserCog }],
         },
       ]
 

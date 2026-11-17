@@ -56,6 +56,8 @@ Each change is written to `order_history` with `field_name = 'trip_status_auto'`
 - trips with no destination set,
 - automatic changes from the last 24 hours.
 
+**Customer portal.** Role `customer` (`app/customer`) links to a company through `profiles.customer_id` → `customers`. Orders are matched by `orders.customer` = company name (case-insensitive exact). Customer accounts **never read tables through the SDK**: the restrictive policy `deny_customer` (`20261117_customer_portal.sql`) blocks the role on every RLS table, except reading their own `profiles` row. All portal data comes from `lib/customer-portal.ts` (service role), so the company filter and the column selection there are the security boundary. GPS position is shown only while a unit is running the order (heading to loading through before unloading is finished). **A new table needs `deny_customer` too** (rerun the loop from that migration). Managers create accounts at `/manager/customer-accounts` (server actions, temporary password shown once).
+
 **Driver safety rules** (business rules; the constants live in `lib/alert-rules.ts`, so change them there rather than hardcoding):
 - Night rest is 22:00–04:00 WIB (`NIGHT_START_HOUR`/`NIGHT_END_HOUR`). Driving in this window raises an alert after a `NIGHT_GRACE_MIN` (30 min) grace period, except for units with `urgent_shipment`.
 - The speed limit is 80 km/h (`SPEED_LIMIT_KMH`). The overspeed alert fires once the unit has stayed above it continuously for `OVERSPEED_MIN_SEC`, with a long variant at `OVERSPEED_LONG_SEC`.

@@ -8,6 +8,7 @@ export type UserRole =
   | 'operational'
   | 'hse'
   | 'vm'
+  | 'customer'
   | 'pending'
 
 export async function getCurrentUser() {
@@ -73,6 +74,9 @@ export function getRoleHome(role: UserRole) {
 
     case 'vm':
       return '/vm'
+
+    case 'customer':
+      return '/customer'
 
     case 'pending':
       return '/pending'

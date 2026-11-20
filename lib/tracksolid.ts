@@ -31,6 +31,7 @@ let locationCache: LocationCache = null
 const imeiAccount = new Map<string, string>()
 
 const LOCATION_TTL_MS = 30_000
+const STALE_LOCATION_MS = 10 * 60_000
 const ACCOUNTS_TTL_MS = 10 * 60 * 1000
 const BATCH_SIZE = 5
 const MAX_DEPTH = 3
@@ -269,9 +270,25 @@ export async function getDeviceLocations(): Promise<TracksolidDevice[]> {
     return locationCache.devices
   }
 
-  const devices = await fetchLocations()
-  locationCache = { devices, fetchedAt: Date.now() }
-  return devices
+  // Gagal sesaat (mis. 1006): coba sekali lagi, lalu pakai data lama
+  // (maks. 10 menit) supaya posisi di laporan tidak kosong.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const devices = await fetchLocations()
+      locationCache = { devices, fetchedAt: Date.now() }
+      return devices
+    } catch (error) {
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 1500))
+        continue
+      }
+      if (locationCache && Date.now() - locationCache.fetchedAt < STALE_LOCATION_MS) {
+        return locationCache.devices
+      }
+      throw error
+    }
+  }
+  throw new Error('Gagal mengambil lokasi TrackSolid.')
 }
 
 // "B 1234 XYZ", "b-1234-xyz" dan "B1234XYZ" dianggap sama.

@@ -3,6 +3,7 @@ import DashboardShell from '@/app/components/dashboard-shell'
 import PageHeader from '@/app/components/page-header'
 import { createClient } from '@/lib/supabase/server'
 import SafetyReportView from '@/app/components/safety-report-view'
+import DriverHabitDownload from '@/app/components/driver-habit-download'
 import { buildReport, loadAlertRows } from '@/lib/safety-report'
 
 export const dynamic = 'force-dynamic'
@@ -30,6 +31,9 @@ export default async function HseSafetyReportPage({
         title="Laporan Keselamatan"
         subtitle="Ringkasan pelanggaran keselamatan dari pemantauan GPS: overspeed, jalan malam, jam mengemudi, dan penanganannya."
       />
+      <div className="mb-6">
+        <DriverHabitDownload />
+      </div>
       <SafetyReportView report={report} />
     </DashboardShell>
   )

@@ -61,6 +61,10 @@ Each change is written to `order_history` with `field_name = 'trip_status_auto'`
 
 **Monitoring Update (customer report).** `/operational/monitoring-report` and `/manager/monitoring-report` group units per customer + RFT (`orders.rft_tr_job`) and download one Excel per RFT in the Operational team's format (`lib/monitoring-excel.ts`; data in `lib/monitoring-report.ts`). Times map to `pool_departed_at`, `origin_arrived_at`, `finished_loading_at`, `destination_arrived_at`, `finished_unloading_at`, `completed_at`. Corrections and the Remarks note (`monitoring_note`) are saved through a server action (`app/components/monitoring-report-actions.ts`, service role, role-checked, logged as `monitoring_times_updated`).
 
+**Drivers & helper.** `drivers` (migration `20261124_drivers_helper.sql`) is the driver master. `DriverAutocomplete` (`app/operational/components/driver-autocomplete.tsx`) fills name, phone, and an empty plate in every internal-unit form. A trigger adds unknown internal driver names automatically. Helper name/phone (`order_trucks.helper_name/helper_phone`, optional) is entered with No. Buntut before Ready to Depart.
+
+**Daily driver habit report.** `lib/driver-habit.ts` computes one WIB day per GPS device that moved (drive time, km, max speed, overspeed episodes, night driving, nonstop > 4 h, score) from Tracksolid route history. It is served by `/api/reports/driver-habit?date=` (manager/operational/hse) and downloaded as Excel from Laporan Keselamatan (`lib/driver-habit-excel.ts`). A run takes about 20 s for ~130 devices. Thresholds come from `lib/alert-rules.ts`.
+
 **Driver safety rules** (business rules; the constants live in `lib/alert-rules.ts`, so change them there rather than hardcoding):
 - Night rest is 22:00–04:00 WIB (`NIGHT_START_HOUR`/`NIGHT_END_HOUR`). Driving in this window raises an alert after a `NIGHT_GRACE_MIN` (30 min) grace period, except for units with `urgent_shipment`.
 - The speed limit is 80 km/h (`SPEED_LIMIT_KMH`). The overspeed alert fires once the unit has stayed above it continuously for `OVERSPEED_MIN_SEC`, with a long variant at `OVERSPEED_LONG_SEC`.

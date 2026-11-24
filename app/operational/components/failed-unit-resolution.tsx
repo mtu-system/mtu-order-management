@@ -15,6 +15,7 @@ import {
 import { logOrderHistory, logUnitHistory } from '@/lib/history'
 import { syncOrderStatus } from '@/lib/sync-order-status'
 import { upperValue } from '@/lib/upper-value'
+import DriverAutocomplete from './driver-autocomplete'
 
 type FailedUnitResolutionProps = {
   truck: {
@@ -547,10 +548,13 @@ export default function FailedUnitResolution({
               disabled={saving}
               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
             />
-            <input
-              type="text"
+            <DriverAutocomplete
               value={driverName}
-              onChange={(event) => setDriverName(event.target.value)}
+              onChange={setDriverName}
+              onSelect={(driver) => {
+                if (driver.phone) setDriverPhone(driver.phone)
+                if (driver.plate_number && !plateNumber.trim()) setPlateNumber(driver.plate_number.toUpperCase())
+              }}
               placeholder="Nama Driver"
               disabled={saving}
               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"

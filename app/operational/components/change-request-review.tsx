@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { logOrderHistory, logUnitHistory } from '@/lib/history'
 import { upperValue } from '@/lib/upper-value'
+import DriverAutocomplete from './driver-autocomplete'
 
 
 type Truck = {
@@ -1702,16 +1703,17 @@ export default function ChangeRequestReview({
                                   <label className="mb-1.5 block text-xs font-semibold text-gray-500">
                                     Nama Driver
                                   </label>
-                                  <input
-                                    type="text"
+                                  <DriverAutocomplete
                                     value={unit.driver_name}
-                                    onChange={(event) =>
-                                      updateReplacementUnit(
-                                        index,
-                                        'driver_name',
-                                        event.target.value
-                                      )
+                                    onChange={(value) =>
+                                      updateReplacementUnit(index, 'driver_name', value)
                                     }
+                                    onSelect={(driver) => {
+                                      if (driver.phone) updateReplacementUnit(index, 'driver_phone', driver.phone)
+                                      if (driver.plate_number && !unit.plate_number.trim()) {
+                                        updateReplacementUnit(index, 'plate_number', driver.plate_number.toUpperCase())
+                                      }
+                                    }}
                                     disabled={loading}
                                     placeholder="Nama driver"
                                     className={inputClass}
@@ -1903,16 +1905,15 @@ export default function ChangeRequestReview({
                           <label className="mb-1.5 block text-xs font-semibold text-gray-500">
                             Nama Driver
                           </label>
-                          <input
-                            type="text"
+                          <DriverAutocomplete
                             value={unit.driver_name}
-                            onChange={(event) =>
-                              updateNewUnit(
-                                index,
-                                'driver_name',
-                                event.target.value
-                              )
-                            }
+                            onChange={(value) => updateNewUnit(index, 'driver_name', value)}
+                            onSelect={(driver) => {
+                              if (driver.phone) updateNewUnit(index, 'driver_phone', driver.phone)
+                              if (driver.plate_number && !unit.plate_number.trim()) {
+                                updateNewUnit(index, 'plate_number', driver.plate_number.toUpperCase())
+                              }
+                            }}
                             disabled={loading}
                             placeholder="Nama driver"
                             className={inputClass}

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/app/components/toast-provider'
 import { Truck as TruckIcon, Save, Loader2, Info } from 'lucide-react'
 import { upperValue } from '@/lib/upper-value'
+import DriverAutocomplete from './driver-autocomplete'
 
 type Requirement = {
   id: number | string
@@ -251,16 +252,17 @@ export default function TruckDetailForm({
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
                   Nama Driver <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
+                <DriverAutocomplete
                   value={truck.driver_name}
-                  onChange={(event) =>
-                    updateTruck(index, 'driver_name', event.target.value)
-                  }
-                  placeholder="Nama driver"
-                  required
+                  onChange={(value) => updateTruck(index, 'driver_name', value)}
+                  onSelect={(driver) => {
+                    if (driver.phone) updateTruck(index, 'driver_phone', driver.phone)
+                    if (driver.plate_number && !truck.plate_number.trim()) {
+                      updateTruck(index, 'plate_number', driver.plate_number.toUpperCase())
+                    }
+                  }}
+                  placeholder="Ketik nama driver"
                   disabled={saving}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
                 />
               </div>
 

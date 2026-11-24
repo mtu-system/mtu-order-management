@@ -386,11 +386,18 @@ export default function ControlTower({
           item.row.customer,
           item.row.driverName || '',
           item.row.trip || '',
+          item.row.pkNumber || '',
+          item.row.rftTrJob || '',
+          item.row.noBuntut || '',
         ]
           .join(' ')
           .toLowerCase()
 
-        if (!haystack.includes(keyword)) return false
+        // "B9942" juga cocok dengan "B 9942 KEH", "pk/bh" dengan "PK/BH/26/0525".
+        const compact = (text: string) => text.replace(/[^a-z0-9]/g, '')
+        if (!haystack.includes(keyword) && !(compact(keyword) && compact(haystack).includes(compact(keyword)))) {
+          return false
+        }
       }
 
       return true
@@ -609,7 +616,7 @@ export default function ControlTower({
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari plat, customer, driver..."
+                placeholder="Cari plat, PK, RFT, customer, driver..."
                 className="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
               />
             </div>
@@ -670,6 +677,11 @@ export default function ControlTower({
                     <p className="text-[11px] text-gray-500">
                       {item.row.customer} · {item.row.trip || '-'}
                     </p>
+                    {(item.row.pkNumber || item.row.rftTrJob) && (
+                      <p className="text-[11px] text-gray-400">
+                        {[item.row.pkNumber, item.row.rftTrJob].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
 
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-800">
                       <span

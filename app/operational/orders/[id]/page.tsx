@@ -139,6 +139,17 @@ export default async function OperationalOrderDetailPage({
 
   const truckList = (trucks || []) as TruckData[]
 
+  // Helper (kolom dari migrasi 20261124_drivers_helper.sql; diabaikan kalau belum ada).
+  const { data: helperRows } = await supabase
+    .from('order_trucks')
+    .select('id, helper_name, helper_phone')
+    .eq('order_id', id)
+  const helperByTruck = new Map(
+    ((helperRows || []) as { id: string; helper_name: string | null; helper_phone: string | null }[])
+      .filter((row) => row.helper_name)
+      .map((row) => [String(row.id), row])
+  )
+
   const internalTrucks = truckList.filter(
     (truck) => truck.source === 'internal'
   )
@@ -630,6 +641,14 @@ export default async function OperationalOrderDetailPage({
                         <p className="mt-1 text-xs text-gray-400">
                           HP: {truck.driver_phone || '-'}
                         </p>
+                        {helperByTruck.has(String(truck.id)) && (
+                          <p className="mt-0.5 text-xs text-gray-500">
+                            Helper: {helperByTruck.get(String(truck.id))?.helper_name}
+                            {helperByTruck.get(String(truck.id))?.helper_phone
+                              ? ` · ${helperByTruck.get(String(truck.id))?.helper_phone}`
+                              : ''}
+                          </p>
+                        )}
                       </div>
                     </div>
 

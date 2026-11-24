@@ -19,6 +19,8 @@ type UnitProcessingProps = {
     plate_number: string | null
     driver_name: string | null
     driver_phone: string | null
+    helper_name?: string | null
+    helper_phone?: string | null
     status: string
     surat_jalan_distributed: boolean
     uang_jalan_distributed: boolean
@@ -39,6 +41,8 @@ export default function UnitProcessing({ truck }: UnitProcessingProps) {
   const confirm = useConfirm()
 
   const [noBuntut, setNoBuntut] = useState(truck.no_buntut || '')
+  const [helperName, setHelperName] = useState(truck.helper_name || '')
+  const [helperPhone, setHelperPhone] = useState(truck.helper_phone || '')
   const [saving, setSaving] = useState(false)
 
   const needNoBuntut = hasNoBuntut(truck.vehicle_type)
@@ -80,22 +84,35 @@ export default function UnitProcessing({ truck }: UnitProcessingProps) {
         return
       }
 
-      const { error } = await supabase
-        .from('order_trucks')
-        .update({
+      const now = new Date().toISOString()
+      const patch = {
           no_buntut: needNoBuntut ? noBuntut.trim() : null,
           surat_jalan_distributed: true,
           surat_jalan_distributed_by: user.id,
-          surat_jalan_distributed_at: new Date().toISOString(),
+          surat_jalan_distributed_at: now,
           uang_jalan_distributed: true,
           uang_jalan_distributed_by: user.id,
-          uang_jalan_distributed_at: new Date().toISOString(),
+          uang_jalan_distributed_at: now,
           status: 'ready_to_depart',
           departure_ready_by: user.id,
-          departure_ready_at: new Date().toISOString(),
-        })
-        .eq('id', truck.id)
-        .eq('status', 'ready_loading')
+          departure_ready_at: now,
+      }
+      const helper = {
+        helper_name: helperName.trim() || null,
+        helper_phone: helperPhone.trim() || null,
+      }
+      const save = (values: Record<string, unknown>) =>
+        supabase
+          .from('order_trucks')
+          .update(values)
+          .eq('id', truck.id)
+          .eq('status', 'ready_loading')
+
+      let { error } = await save({ ...patch, ...helper })
+      // Kolom helper menyusul lewat migrasi 20261124_drivers_helper.sql.
+      if (error && /helper_/.test(error.message)) {
+        ;({ error } = await save(patch))
+      }
 
            if (error) {
         console.error('PROCESS UNIT ERROR:', error)
@@ -207,6 +224,32 @@ export default function UnitProcessing({ truck }: UnitProcessingProps) {
               </p>
             </div>
           )}
+        </div>
+
+        <div className="mt-6 border-t border-gray-200 pt-5">
+          <p className="mb-2 text-sm font-bold text-gray-900">
+            Helper <span className="font-normal text-gray-500">(opsional)</span>
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              type="text"
+              value={helperName}
+              onChange={(event) => setHelperName(event.target.value)}
+              placeholder="Nama helper"
+              autoComplete="off"
+              disabled={saving}
+              className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+            />
+            <input
+              type="tel"
+              value={helperPhone}
+              onChange={(event) => setHelperPhone(event.target.value)}
+              placeholder="No. HP helper"
+              autoComplete="off"
+              disabled={saving}
+              className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10"
+            />
+          </div>
         </div>
 
         <div className="mt-6 border-t border-gray-200 pt-5">

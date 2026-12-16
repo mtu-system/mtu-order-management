@@ -54,26 +54,40 @@ export async function GET(request: Request) {
 
   const admin = createAdminClient()
 
-  const [trucksRes, linksRes, openRes] = await Promise.all([
-    admin
-      .from('order_trucks')
-      .select(
-        'id, order_id, plate_number, trip_status, urgent_shipment, orders(customer, trip)'
-      )
-      .or(
-        'status.in.(ready_to_depart,driver_started,departed,finished),trip_status.not.is.null'
-      )
-      .not('plate_number', 'is', null)
-      .limit(2000),
-    admin.from('gps_device_links').select('plate_key, imei'),
-    admin
-      .from('unit_alerts')
-      .select('id, order_truck_id, kind')
-      .is('resolved_at', null),
-  ])
+  const loadFromDb = () =>
+    Promise.all([
+      admin
+        .from('order_trucks')
+        .select(
+          'id, order_id, plate_number, trip_status, urgent_shipment, orders(customer, trip)'
+        )
+        .or(
+          'status.in.(ready_to_depart,driver_started,departed,finished),trip_status.not.is.null'
+        )
+        .not('plate_number', 'is', null)
+        .limit(2000),
+      admin.from('gps_device_links').select('plate_key, imei'),
+      admin
+        .from('unit_alerts')
+        .select('id, order_truck_id, kind')
+        .is('resolved_at', null),
+    ])
 
-  if (trucksRes.error || openRes.error) {
-    console.error('CRON DB ERROR:', trucksRes.error || openRes.error)
+  let [trucksRes, linksRes, openRes] = await loadFromDb()
+
+  // Error sesaat dari Supabase (mis. "JWT issued at future" karena selisih jam
+  // server) biasanya hilang dalam hitungan detik, jadi coba sekali lagi.
+  if (trucksRes.error || linksRes.error || openRes.error) {
+    console.warn(
+      'CRON DB RETRY:',
+      trucksRes.error || linksRes.error || openRes.error
+    )
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    ;[trucksRes, linksRes, openRes] = await loadFromDb()
+  }
+
+  if (trucksRes.error || linksRes.error || openRes.error) {
+    console.error('CRON DB ERROR:', trucksRes.error || linksRes.error || openRes.error)
     return NextResponse.json({ error: 'Gagal membaca database.' }, { status: 500 })
   }
 
